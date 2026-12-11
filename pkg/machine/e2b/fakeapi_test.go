@@ -61,6 +61,9 @@ type fakeE2B struct {
 	seq        int
 	// pageSize is how many a listing answers at a time.
 	pageSize int
+	// seen is every request the fake answered: host, path, and the
+	// X-API-Key and X-Access-Token it carried.
+	seen []seenRequest
 	// hideNew is how many listings miss a sandbox after its create, as
 	// E2B's once did; flap misses it once more right after it is first
 	// listed, as E2B's also did (Dec 11, 2026).
@@ -113,6 +116,9 @@ func newFakeE2B(t *testing.T) *fakeE2B {
 		if host == "" {
 			host = r.Host
 		}
+		f.mu.Lock()
+		f.seen = append(f.seen, seenRequest{host, r.URL.Path, r.Header.Get("X-API-Key"), r.Header.Get("X-Access-Token")})
+		f.mu.Unlock()
 		switch {
 		case host == "api."+fakeDomain:
 			if r.Header.Get("X-API-Key") != fakeKey {
@@ -160,6 +166,8 @@ func newFakeE2B(t *testing.T) *fakeE2B {
 }
 
 type sandboxKey struct{}
+
+type seenRequest struct{ host, path, key, token string }
 
 // fakeCert is a self-signed certificate for the fake's every host.
 func fakeCert(t *testing.T) tls.Certificate {

@@ -92,6 +92,9 @@ func TestSecretSends(t *testing.T) {
 		return machine.SecretSend{Endpoint: "baseUrl", Hosts: []string{host}, Protocol: machine.SendHTTPS, Path: path,
 			Header: "Authorization", ValuePrefix: "Bearer "}
 	}
+	e2b := func(host, path string) machine.SecretSend {
+		return machine.SecretSend{Endpoint: "baseUrl", Hosts: []string{host}, Protocol: machine.SendHTTPS, Path: path, Header: "X-API-Key"}
+	}
 	for _, c := range []struct {
 		driver, config string
 		want           map[string][]machine.SecretSend
@@ -109,6 +112,8 @@ func TestSecretSends(t *testing.T) {
 			daytona("api.daytona.com:443", "/")}}},
 		{"daytona", `{"region":"us-east","baseUrl":"https://daytona.example:8443/v2/"}`, map[string][]machine.SecretSend{"apiKey": {
 			daytona("daytona.example:8443", "/v2/")}}},
+		{"e2b", ``, map[string][]machine.SecretSend{"apiKey": {e2b("api.e2b.app:443", "/")}}},
+		{"e2b", `{"baseUrl":"https://e2b.example:8443/v2/"}`, map[string][]machine.SecretSend{"apiKey": {e2b("e2b.example:8443", "/v2/")}}},
 		{"fake", ``, map[string][]machine.SecretSend{"key": {}}},
 		{"docker", ``, map[string][]machine.SecretSend{}},
 	} {
