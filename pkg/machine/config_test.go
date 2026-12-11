@@ -94,6 +94,7 @@ func TestPrivileged(t *testing.T) {
 		"boxd":    {"addr", "inMachine", "tokenUrl"},
 		"daytona": {"baseUrl"},
 		"docker":  {"agent", "host"},
+		"e2b":     {"baseUrl", "domain"},
 		"fake":    {"agent"},
 		"hcs":     nil,
 		"libkrun": {"agent", "base", "runtime"},

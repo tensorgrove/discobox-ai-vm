@@ -452,8 +452,9 @@ hardware and `internal/e2e` passes with `DISCO_VM_DRIVER` set to it. See
 [docs/drivers/libkrun.md](docs/drivers/libkrun.md),
 [docs/drivers/boxd.md](docs/drivers/boxd.md),
 [docs/drivers/docker.md](docs/drivers/docker.md),
-[docs/drivers/archil.md](docs/drivers/archil.md), and
-[docs/drivers/daytona.md](docs/drivers/daytona.md). boxd's and archil's "fake
+[docs/drivers/archil.md](docs/drivers/archil.md),
+[docs/drivers/daytona.md](docs/drivers/daytona.md), and
+[docs/drivers/e2b.md](docs/drivers/e2b.md). boxd's and archil's "fake
 API" entries are `TestConformanceFakeAPI`: the whole suite against an
 in-process fake of the provider's API (archil's is its control plane and its
 process API), which proves the driver's calls and its guest operations but not

@@ -9,6 +9,8 @@ import (
 	_ "github.com/discobox-ai/vm/pkg/machine/boxd"
 	// daytona's sandboxes are in the cloud too.
 	_ "github.com/discobox-ai/vm/pkg/machine/daytona"
+	// e2b's sandboxes are in the cloud too.
+	_ "github.com/discobox-ai/vm/pkg/machine/e2b"
 	// docker's daemon may be on another host, or in Docker Desktop's VM, so
 	// every host can drive it too.
 	_ "github.com/discobox-ai/vm/pkg/machine/docker"

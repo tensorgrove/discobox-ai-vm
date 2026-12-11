@@ -32,6 +32,7 @@ func TestSecrets(t *testing.T) {
 		"boxd":    {"apiKey", []string{"BOXD_API_KEY", "BOXD_TOKEN"}, true, true},
 		"daytona": {"apiKey", []string{"DAYTONA_API_KEY"}, true, true},
 		"docker":  {base: true},
+		"e2b":     {"apiKey", []string{"E2B_API_KEY"}, true, true},
 		"fake":    {"key", []string{"DISCO_VM_FAKE_KEY"}, false, true},
 		"hcs":     {},
 		"libkrun": {base: true},
