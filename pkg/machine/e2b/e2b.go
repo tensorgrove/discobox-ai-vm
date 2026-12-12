@@ -88,7 +88,10 @@ func (*Driver) Capabilities() machine.Capabilities {
 		// hosts and ranges allowed, read back as written, and replaced on
 		// a running sandbox (Dec 11, 2026). Not close-dns: a fenced
 		// sandbox still resolved a name it can't reach.
-		Egress: []machine.EgressFence{machine.EgressNone, machine.EgressAllow},
+		// No allow fence: under a list E2B keeps the guest's resolver,
+		// 8.8.8.8, reachable on every port, even denied by name (probed
+		// Dec 11, 2026), so a list would let the guest out past it.
+		Egress: []machine.EgressFence{machine.EgressNone},
 		// A committed VM is a persistent snapshot, and a copy a sandbox of
 		// it, which outlived the snapshot's delete (Dec 11, 2026).
 		Commit: true,

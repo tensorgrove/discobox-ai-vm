@@ -41,4 +41,4 @@ the driver passes the same values in `machine.Config` instead (ADR
 | Committed | A snapshot named `dvm-<pool>--<name>`, with no sandbox |
 | A copy of a committed VM | A sandbox made from that snapshot |
 | Service URL | `https://7302-<id>.<domain>`, public, the ingress and the pool URL |
-| Egress fence | The sandbox's network: `denyOut: 0.0.0.0/0`, with `allowOut` for an allow fence |
+| Egress fence | `none` only: the sandbox's network with `denyOut: 0.0.0.0/0`. A list is refused: under `allowOut` E2B keeps the guest's resolver, 8.8.8.8, reachable on every port, even with `denyOut: 8.8.8.8/32` (probed Dec 11, 2026) |

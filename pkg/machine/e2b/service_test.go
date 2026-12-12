@@ -30,7 +30,7 @@ func TestServiceURLIsPublic(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = d.Destroy(context.Background(), inst) })
-	if _, err := d.SetEgress(ctx, inst, machine.Egress{Allow: []string{"example.com"}}); err != nil {
+	if _, err := d.SetEgress(ctx, inst, machine.Egress{}); err != nil {
 		t.Fatal(err)
 	}
 	svc, err := d.Service(ctx, inst)
