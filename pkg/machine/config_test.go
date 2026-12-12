@@ -139,6 +139,7 @@ func TestBaseFormat(t *testing.T) {
 		"boxd":    "",
 		"daytona": machine.OCIImage,
 		"docker":  machine.OCIImage,
+		"e2b":     "",
 		"fake":    "",
 		"hcs":     "",
 		"libkrun": "",
