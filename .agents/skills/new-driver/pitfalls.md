@@ -23,6 +23,15 @@ missed it, add the shared test too, and name it on the line.
 - The provider deletes or pauses idle sandboxes (Daytona: 300 s by
   default). Set the lifecycle on every create and fork, and renew it at
   start and attach. (`daytona/REVIEW.md`)
+- A stop kept the machine warm, so a start a moment later found the
+  processes and `/tmp` of before it (Boat, Dec 13, 2026). Compare the boot
+  ID over a quick stop and start, and reboot a guest that kept it. No shared
+  test catches this; have the fake keep its processes over a stop.
+  (`boat/REVIEW.md`, TestAStartIsABoot)
+- A guest powered itself off, and the provider read it running for good and
+  failed its stop (Boat, Dec 13, 2026). Probe `poweroff` from inside: the
+  VM must read stopped, start again, and be removed. No shared test does.
+  (`boat/REVIEW.md`, TestAGuestThatPoweredOff)
 
 ## Calls that fail halfway
 
@@ -61,6 +70,9 @@ missed it, add the shared test too, and name it on the line.
   its ID first, and have the fake miss a sandbox once. No shared test
   catches this: `machinetest`'s leftover check reads the same listing, so
   only the fake's miss tests it.
+- Two creates of one name each read a listing that missed the other's, and
+  both won. Merge two listings for the election too, not only for a lookup.
+  (`boat/REVIEW.md`, TestTwoCreatesOfAName)
 - A short page looks like the whole list. Page to the end, treat a repeated
   cursor as an error, and have the fake page two at a time.
   (`archil/REVIEW.md`, `daytona/REVIEW.md`)
@@ -107,6 +119,14 @@ missed it, add the shared test too, and name it on the line.
 
 ## The guest channel
 
+- A command API that answers output as JSON text loses bytes that are not
+  UTF-8. Send every byte value through it before relying on it, and use
+  another channel if it changes any. (`boat/REVIEW.md`, TestOutputIsExact)
+- Over SSH: sshd may ignore `signal`, closing a session kills nothing, it
+  sends the exit before the output ends and holds the session while a child
+  has it, and it refuses a connection's eleventh session. Kill by a token in
+  the environment, bound the wait after the exit, and have the fake do all
+  four. (`boat/REVIEW.md`)
 - A stdin call that fails can't be resent, and output can be evicted
   silently. A failed stdin write kills the process; an eviction fails it.
   (`daytona/DESIGN.md`, `archil/REVIEW.md`)
@@ -147,3 +167,12 @@ missed it, add the shared test too, and name it on the line.
   list. Enforced by `refusals_test.go`.
 - A region was added and listings silently narrowed. Make it required.
   (`pkg/machine/REVIEW.md`)
+- A driver with an image of its own declared no `Definition.Base`, which
+  means it refuses a fresh VM: `--help=<driver>` said so, and the refusals
+  stage skipped its fresh creates. Declare a base wherever `Create` takes
+  no `From`. Enforced by `refusals_test.go`, which asks a driver with no
+  base to refuse a fresh VM.
+- A key lacked one action a capability needs (Boat's `host`), so every
+  create would have failed had Create used it. List the key's actions first,
+  call each where it is needed and nowhere before, and report the live tests
+  it fails. (`boat/boat_test.go`, TestTheServiceURL)

@@ -472,6 +472,23 @@ tasks:
       - go test -count=1 -timeout 60m -v -run '^TestConformance$' ./pkg/machine/daytona
       - DISCO_VM_DRIVER=daytona go test -count=1 -timeout 90m -v ./internal/e2e
 
+  # Boat itself, from any host: machinetest (TestConformance, in pool
+  # conformance) and internal/e2e (in pool e2e, or DISCO_VM_E2E_POOL's), from
+  # fresh VMs of Boat's own image; between them TestOnBoat, what neither
+  # checks, in pool onboat. It makes about 33 billable sandboxes in 50
+  # minutes, at most two running at once, and removes them: more an hour
+  # than Boat says a trial may make. A key without Boat's host action fails
+  # what reads a service's URL.
+  test:boat:
+    desc: Run the boat conformance suite and internal/e2e against Boat itself (needs BOAT_API_KEY)
+    preconditions:
+      - sh: '[ -n "${BOAT_API_KEY}" ]'
+        msg: set BOAT_API_KEY to a key of the Boat account to run VMs in
+    cmds:
+      - go test -count=1 -timeout 60m -v -run '^TestConformance$' ./pkg/machine/boat
+      - go test -count=1 -timeout 35m -v -run '^TestOnBoat$' ./pkg/machine/boat
+      - DISCO_VM_DRIVER=boat DISCO_VM_E2E_REMOTE=1 go test -count=1 -timeout 90m -v ./internal/e2e
+
   # The shared harness for one driver, which with `ci` is the bar a new one
   # is held to (.agents/skills/new-driver): its registration, its refusals, its
   # definition and machinetest against its fake API, offline; with LIVE=1
