@@ -35,6 +35,7 @@ func TestSecrets(t *testing.T) {
 		"fake":    {"key", []string{"DISCO_VM_FAKE_KEY"}, false, true},
 		"hcs":     {},
 		"libkrun": {base: true},
+		"vercel":  {"apiKey", []string{"VERCEL_API_KEY"}, true, true},
 		"vz":      {base: true},
 	}
 	for _, name := range machine.Names() {
@@ -71,7 +72,7 @@ func TestSecrets(t *testing.T) {
 	}
 }
 
-// TestSecretSends resolves where boxd, archil and daytona send their keys under a
+// TestSecretSends resolves where boxd, archil, daytona and vercel send their keys under a
 // configuration: its endpoint's value, else its default, else every host
 // the definition lists, each path below the endpoint URL's own.
 func TestSecretSends(t *testing.T) {
@@ -91,6 +92,7 @@ func TestSecretSends(t *testing.T) {
 		return machine.SecretSend{Endpoint: "baseUrl", Hosts: []string{host}, Protocol: machine.SendHTTPS, Path: path,
 			Header: "Authorization", ValuePrefix: "Bearer "}
 	}
+	vercel := daytona
 	for _, c := range []struct {
 		driver, config string
 		want           map[string][]machine.SecretSend
@@ -108,6 +110,10 @@ func TestSecretSends(t *testing.T) {
 			daytona("api.daytona.com:443", "/")}}},
 		{"daytona", `{"region":"us-east","baseUrl":"https://daytona.example:8443/v2/"}`, map[string][]machine.SecretSend{"apiKey": {
 			daytona("daytona.example:8443", "/v2/")}}},
+		{"vercel", `{"region":"iad1","teamId":"team_t","projectId":"prj_p"}`, map[string][]machine.SecretSend{"apiKey": {
+			vercel("api.vercel.com:443", "/")}}},
+		{"vercel", `{"region":"iad1","teamId":"team_t","projectId":"prj_p","baseUrl":"https://vercel.example:8443/v/"}`, map[string][]machine.SecretSend{"apiKey": {
+			vercel("vercel.example:8443", "/v/")}}},
 		{"fake", ``, map[string][]machine.SecretSend{"key": {}}},
 		{"docker", ``, map[string][]machine.SecretSend{}},
 	} {

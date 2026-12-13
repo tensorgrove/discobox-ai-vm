@@ -97,6 +97,7 @@ func TestPrivileged(t *testing.T) {
 		"fake":    {"agent"},
 		"hcs":     nil,
 		"libkrun": {"agent", "base", "runtime"},
+		"vercel":  {"baseUrl"},
 		"vz":      {"agent", "base", "macosAgent"},
 	}
 	for _, name := range machine.Names() {
@@ -130,7 +131,8 @@ func TestPrivileged(t *testing.T) {
 // takes one is in this list or argued out of it. libkrun's and vz's base is
 // a registry reference too, but to a Linux guest image's artifacts (a
 // kernel, an initrd, a root), not a container image; boxd's is boxd's own
-// image name; fake's a name; hcs takes none.
+// image name, and vercel's one in Vercel's own registry; fake's a name; hcs
+// takes none.
 func TestBaseFormat(t *testing.T) {
 	// Every driver is listed, "" for one that takes no base format.
 	want := map[string]machine.ImageFormat{
@@ -141,6 +143,7 @@ func TestBaseFormat(t *testing.T) {
 		"fake":    "",
 		"hcs":     "",
 		"libkrun": "",
+		"vercel":  "",
 		"vz":      "",
 	}
 	for _, name := range machine.Names() {

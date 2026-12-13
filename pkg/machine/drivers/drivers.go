@@ -15,4 +15,6 @@ import (
 	// The fake driver is in every build: it is what CI and the neutral tests
 	// boot, on every OS.
 	_ "github.com/discobox-ai/vm/pkg/machine/fake"
+	// vercel's sandboxes are in the cloud too.
+	_ "github.com/discobox-ai/vm/pkg/machine/vercel"
 )

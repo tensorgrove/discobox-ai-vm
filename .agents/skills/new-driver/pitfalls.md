@@ -24,6 +24,13 @@ missed it, add the shared test too, and name it on the line.
   default). Set the lifecycle on every create and fork, and renew it at
   start and attach. (`daytona/REVIEW.md`)
 
+- A provider cleans up later than it says: snapshots of Vercel's deleted
+  sandboxes stayed `created` from seconds to more than 20 minutes, in no
+  listing of VMs (seen Dec 13, 2026). `machinetest`'s leftover check reads the
+  driver's own listing, so it can't see one. After a live run list every kind
+  of thing the provider bills (snapshots, disks, images), and wait before
+  calling it a leak. (`vercel/DESIGN.md`)
+
 ## Calls that fail halfway
 
 - A delete that errored may still have happened. Read back and finish; don't
@@ -31,6 +38,12 @@ missed it, add the shared test too, and name it on the line.
   `daytona/REVIEW.md`)
 - 502, 503 and 504 are `ErrUnavailable`; 500 and 429 are not.
   (`archil/DESIGN.md`, `boxd/DESIGN.md`)
+- The provider did what a call asked and its answer never came: one of
+  Vercel's calls was held for the driver's whole 5 min limit while the
+  sandbox had already stopped (seen Dec 13, 2026). Read the state beside a
+  long call, bound a call that is safe twice to seconds, and ask it again.
+  No shared test catches this: the suite passed, 5 min late. Have the fake
+  do a request and not answer it. (`vercel` `TestAnAnswerThatNeverComes`)
 - A guest command's connection dropped before the provider said how it
   ended, and it read as the command failing. The outcome is unknown: return
   `ErrUnavailable`, and run again only what is safe to run twice, even while
@@ -72,6 +85,9 @@ missed it, add the shared test too, and name it on the line.
   (`daytona/REVIEW.md`)
 - A copy kept the old URL token. A fork gets its own token or host; the old
   one opens nothing. (`daytona/REVIEW.md`)
+- A base shipped no `/etc/machine-id`, so systemd's first boot waited at a
+  prompt for good, and a copy has its source's. Write a new one at every
+  create. (`vercel/systemd.go`, `prepareScript`)
 - A fork came back unfenced. A fork keeps the VM's fence; only an enforced
   read-back counts. (`daytona/DESIGN.md`)
 
@@ -115,6 +131,17 @@ missed it, add the shared test too, and name it on the line.
   (`daytona/REVIEW.md`, `archil/REVIEW.md`, vm#327)
 - HTTP/2 output streams starve one another. Speak HTTP/1.1 to the guest.
   (`daytona/REVIEW.md`)
+- The provider cut a command's output stream after minutes with no error,
+  while the command ran on (Vercel, 341 s, seen Dec 13, 2026). The end of a
+  stream is not an exit: pick it up again and ask for the exit code. Have
+  the fake cut a stream. (`vercel/REVIEW.md`)
+- The provider's kill reached the `sudo` it wraps a command in, and not the
+  command (Vercel, seen Dec 13, 2026). Look in the guest for the process
+  after a kill, a background child and an orphaned grandchild too.
+  (`vercel` `TestKillScriptEndsTheWholeCommand`)
+- A command exits on the last of its stdin, and the write's answer is then
+  a 404 or a 504. That chunk arrived: don't fail the process for it.
+  (`vercel/REVIEW.md`)
 - `Machine.Done` closed on a pause that keeps memory, so a paused machine
   read as stopped. Done closes on a stop only. Enforced by `machinetest`
   pause-and-resume ("a paused machine reads as stopped").

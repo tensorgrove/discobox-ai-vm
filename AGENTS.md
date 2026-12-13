@@ -6,8 +6,9 @@ brief is [docs/drivers/hcs.md](docs/drivers/hcs.md),
 [docs/drivers/libkrun.md](docs/drivers/libkrun.md),
 [docs/drivers/boxd.md](docs/drivers/boxd.md),
 [docs/drivers/docker.md](docs/drivers/docker.md),
-[docs/drivers/archil.md](docs/drivers/archil.md), or
-[docs/drivers/daytona.md](docs/drivers/daytona.md). What the remote drivers
+[docs/drivers/archil.md](docs/drivers/archil.md),
+[docs/drivers/daytona.md](docs/drivers/daytona.md), or
+[docs/drivers/vercel.md](docs/drivers/vercel.md). What the remote drivers
 share, their configuration, keys, and runs against the real provider, is in
 [docs/drivers/remote.md](docs/drivers/remote.md).
 
@@ -33,8 +34,9 @@ share, their configuration, keys, and runs against the real provider, is in
 
 - Root module `github.com/discobox-ai/vm`: disco-vm, which runs VMs on Host
   Compute Service (hcs), Virtualization.framework (vz), libkrun on KVM
-  (libkrun), boxd, Archil (archil), or Daytona (daytona), or as Docker
-  containers that boot systemd (docker), and commits them for copying.
+  (libkrun), boxd, Archil (archil), Daytona (daytona), or Vercel Sandbox
+  (vercel), or as Docker containers that boot systemd (docker), and commits
+  them for copying.
 - The root holds only top-level containers (`cmd`, `pkg`, `internal`, `docs`,
   `test`, `scripts`), never packages.
 - `cmd/disco-vm`: the `disco-vm` binary: CLI, guest agent, and shim.
@@ -90,6 +92,7 @@ go tool task test:boxd     # boxd conformance and e2e against boxd itself (BOXD_
 go tool task test:archil   # archil conformance and e2e against Archil itself (ARCHIL_API_KEY, ARCHIL_REGION, DISCO_VM_ARCHIL_IMAGE with systemd)
 go tool task test:archil:container  # archil's systemd guest against its fake, in Docker containers
 go tool task test:daytona    # daytona conformance and e2e against Daytona v2 itself (DAYTONA_API_KEY, DAYTONA_REGION, DISCO_VM_BASE with systemd)
+go tool task test:vercel     # vercel conformance and e2e against Vercel itself (VERCEL_API_KEY, VERCEL_TEAM_ID, VERCEL_PROJECT_ID, VERCEL_REGION, DISCO_VM_BASE with systemd)
 go tool task test:driver DRIVER=daytona  # the new-driver harness for one remote driver (fails a local one), offline; LIVE=1 with its key adds conformance and e2e against the provider
 go tool task test:e2e:vz
 RELEASE_TAG=v0.0.0-alpha.0 go tool task release:build  # this platform's release binaries

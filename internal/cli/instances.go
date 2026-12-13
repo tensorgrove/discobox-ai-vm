@@ -394,7 +394,7 @@ func urlCommand(g *globals) *cobra.Command {
 			"scope's URL needs a credential, so the service must authenticate its\n" +
 			"callers.\n\n" +
 			"--scope ingress (the default) prints where you, the instance's caller,\n" +
-			"reach it: on boxd and archil an HTTPS URL, the same across stop and start;\n" +
+			"reach it: on boxd, archil and vercel an HTTPS URL, the same across stop and start;\n" +
 			"on daytona a signed HTTPS URL that lasts an hour;\n" +
 			"on docker and fake http://127.0.0.1:PORT while it runs, a new port at each\n" +
 			"start; on vz, libkrun, and hcs a socket only you can open, unix:///PATH (or\n" +

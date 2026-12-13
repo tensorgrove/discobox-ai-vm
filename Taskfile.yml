@@ -472,6 +472,30 @@ tasks:
       - go test -count=1 -timeout 60m -v -run '^TestConformance$' ./pkg/machine/daytona
       - DISCO_VM_DRIVER=daytona go test -count=1 -timeout 90m -v ./internal/e2e
 
+  # Vercel itself, from any host: machinetest (TestConformance, in pool
+  # conformance) and internal/e2e (in pool e2e, or DISCO_VM_E2E_POOL's), from
+  # fresh VMs of DISCO_VM_BASE, an image of Vercel's own registry (e2e:
+  # DISCO_VM_E2E_IMAGE, or else DISCO_VM_BASE). It makes billable sandboxes,
+  # and removes them. A fresh VM fenced to nothing can't install systemd, so
+  # DISCO_VM_BASE names a base with systemd, such as Vercel's arch image:
+  # its default image has none.
+  test:vercel:
+    desc: Run the vercel conformance suite and internal/e2e against Vercel itself (needs VERCEL_API_KEY, VERCEL_TEAM_ID, VERCEL_PROJECT_ID, VERCEL_REGION, and DISCO_VM_BASE, a base with systemd)
+    preconditions:
+      - sh: '[ -n "${VERCEL_API_KEY}" ]'
+        msg: set VERCEL_API_KEY to an access token of the Vercel team to run VMs in
+      - sh: '[ -n "${VERCEL_TEAM_ID}" ]'
+        msg: set VERCEL_TEAM_ID to the ID of the Vercel team to run VMs in, such as team_...
+      - sh: '[ -n "${VERCEL_PROJECT_ID}" ]'
+        msg: set VERCEL_PROJECT_ID to the ID of the Vercel project to run VMs in, such as prj_...
+      - sh: '[ -n "${VERCEL_REGION}" ]'
+        msg: set VERCEL_REGION to the Vercel region to run VMs in, such as iad1
+      - sh: '[ -n "${DISCO_VM_BASE}" ]'
+        msg: set DISCO_VM_BASE to a base with systemd, such as vcr.vercel.com/vercel/sandbox/arch:latest, which the conformance suite's VM fenced to nothing can't install
+    cmds:
+      - go test -count=1 -timeout 60m -v -run '^TestConformance$' ./pkg/machine/vercel
+      - DISCO_VM_DRIVER=vercel DISCO_VM_E2E_REMOTE=1 DISCO_VM_E2E_LASTING_URL=1 go test -count=1 -timeout 90m -v ./internal/e2e
+
   # The shared harness for one driver, which with `ci` is the bar a new one
   # is held to (.agents/skills/new-driver): its registration, its refusals, its
   # definition and machinetest against its fake API, offline; with LIVE=1
