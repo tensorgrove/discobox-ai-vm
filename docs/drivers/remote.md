@@ -1,24 +1,26 @@
 # Remote drivers (any host, VMs in a provider's cloud)
 
-**Scope:** what boxd, archil, and daytona share: drivers whose VMs run in a
+**Scope:** what boxd, archil, daytona, and e2b share: drivers whose VMs run in a
 provider's cloud, behind its API, so the host runs no hypervisor and any
 host OS will do (ADR 26-11-03-676). Each driver's own page says what its
 provider is and what it does:
-[boxd.md](boxd.md), [archil.md](archil.md), [daytona.md](daytona.md).
+[boxd.md](boxd.md), [archil.md](archil.md), [daytona.md](daytona.md),
+[e2b.md](e2b.md).
 
 ## Choosing one
 
 | Flag | Environment | What it is |
 |---|---|---|
-| `--driver` | `DISCO_VM_DRIVER` | The driver, such as `boxd`, `archil`, or `daytona`. `disco-vm drivers` lists those in the build. |
+| `--driver` | `DISCO_VM_DRIVER` | The driver, such as `boxd`, `archil`, `daytona`, or `e2b`. `disco-vm drivers` lists those in the build. |
 | `--pool` | `DISCO_VM_POOL` | The pool, which scopes every VM and everything the driver makes for it: its resources are named `dvm-<pool>--<name>`. Default `default`. |
-| | `DISCO_VM_BASE` | What a fresh VM starts from (`machine.Config.Base`): an image of the provider's, or an OCI image where the driver takes one. Empty is the provider's default. |
+| | `DISCO_VM_BASE` | What a fresh VM starts from (`machine.Config.Base`): an image or template of the provider's, or an OCI image where the driver takes one. Empty is the provider's default. |
 | `--debug` | `DISCO_VM_DEBUG` | One line on stderr for every call to the provider's API, and how long it took. |
 
 ## Configuration
 
 Each driver declares its configuration (`machine.Definition`, ADR
-26-11-11-215): a region, which every remote driver requires, so where a VM
+26-11-11-215): a region, which every remote driver whose provider has them
+requires (e2b's has none: an E2B project is in one), so where a VM
 is billed is never a default that changed, and fields for a test, such as
 another API's URL. The command line reads each field from its environment
 variable, or from its flag, `--<driver>-<field>` (`disco-vm
@@ -34,8 +36,8 @@ trust.
 
 The provider's key is a secret of the driver's (`machine.SecretField`): the
 command line takes it from the driver's variable (`BOXD_API_KEY` or
-`BOXD_TOKEN`, `ARCHIL_API_KEY`, `DAYTONA_API_KEY`), and a program that
-embeds the engine gives a `machine.KeySource` instead
+`BOXD_TOKEN`, `ARCHIL_API_KEY`, `DAYTONA_API_KEY`, `E2B_API_KEY`), and a
+program that embeds the engine gives a `machine.KeySource` instead
 (`machine.Config.Keys`), asked on each call.
 The definition says where each key is sent (`machine.SecretSends`): which
 hosts, which paths, in which header. A driver sends it nowhere else, and
@@ -68,6 +70,7 @@ no key; they are for a scheduled run where the key is held.
 | `go tool task test:boxd` | `BOXD_API_KEY` (or `BOXD_TOKEN`), `BOXD_REGION` | `DISCO_VM_BOXD_FROM`, `DISCO_VM_E2E_IMAGE` |
 | `go tool task test:archil` | `ARCHIL_API_KEY`, `ARCHIL_REGION`, `DISCO_VM_ARCHIL_IMAGE` (a base with systemd) | `DISCO_VM_E2E_IMAGE` |
 | `go tool task test:daytona` | `DAYTONA_API_KEY`, `DAYTONA_REGION`, `DISCO_VM_BASE` (a base with systemd) | `DISCO_VM_E2E_IMAGE` |
+| `go tool task test:e2b` | `E2B_API_KEY` | `DISCO_VM_BASE` (a template), `DISCO_VM_E2E_IMAGE` |
 
 Each task checks what it needs before it runs, and its comment in
 `Taskfile.yml` says what each variable is. A run cleans up after itself:

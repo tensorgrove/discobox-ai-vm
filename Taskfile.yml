@@ -472,6 +472,19 @@ tasks:
       - go test -count=1 -timeout 60m -v -run '^TestConformance$' ./pkg/machine/daytona
       - DISCO_VM_DRIVER=daytona go test -count=1 -timeout 90m -v ./internal/e2e
 
+  # E2B itself, from any host: machinetest (TestConformance, in pool
+  # conformance) and internal/e2e (in pool e2e, or DISCO_VM_E2E_POOL's), from
+  # fresh VMs of DISCO_VM_BASE, an E2B template (E2B's base unless set). It
+  # makes billable sandboxes and snapshots, and removes them.
+  test:e2b:
+    desc: Run the e2b conformance suite and internal/e2e against E2B itself (needs E2B_API_KEY)
+    preconditions:
+      - sh: '[ -n "${E2B_API_KEY}" ]'
+        msg: set E2B_API_KEY to a key of the E2B project to run VMs in
+    cmds:
+      - go test -count=1 -timeout 60m -v -run '^Test(Conformance|Live.*)$' ./pkg/machine/e2b
+      - DISCO_VM_DRIVER=e2b DISCO_VM_E2E_REMOTE=1 DISCO_VM_E2E_LASTING_URL=1 go test -count=1 -timeout 90m -v ./internal/e2e
+
   # The shared harness for one driver, which with `ci` is the bar a new one
   # is held to (.agents/skills/new-driver): its registration, its refusals, its
   # definition and machinetest against its fake API, offline; with LIVE=1

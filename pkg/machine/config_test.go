@@ -94,6 +94,7 @@ func TestPrivileged(t *testing.T) {
 		"boxd":    {"addr", "inMachine", "tokenUrl"},
 		"daytona": {"baseUrl"},
 		"docker":  {"agent", "host"},
+		"e2b":     {"baseUrl", "domain"},
 		"fake":    {"agent"},
 		"hcs":     nil,
 		"libkrun": {"agent", "base", "runtime"},
@@ -130,7 +131,7 @@ func TestPrivileged(t *testing.T) {
 // takes one is in this list or argued out of it. libkrun's and vz's base is
 // a registry reference too, but to a Linux guest image's artifacts (a
 // kernel, an initrd, a root), not a container image; boxd's is boxd's own
-// image name; fake's a name; hcs takes none.
+// image name; e2b's an E2B template; fake's a name; hcs takes none.
 func TestBaseFormat(t *testing.T) {
 	// Every driver is listed, "" for one that takes no base format.
 	want := map[string]machine.ImageFormat{
@@ -138,6 +139,7 @@ func TestBaseFormat(t *testing.T) {
 		"boxd":    "",
 		"daytona": machine.OCIImage,
 		"docker":  machine.OCIImage,
+		"e2b":     "",
 		"fake":    "",
 		"hcs":     "",
 		"libkrun": "",
