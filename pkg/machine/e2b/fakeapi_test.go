@@ -648,6 +648,9 @@ type stream struct {
 	w   http.ResponseWriter
 	cut int
 	out int
+	// started is closed once the start event is sent: envd sends no output
+	// before it, and a client may drop what comes first.
+	started chan struct{}
 }
 
 func (s *stream) send(flag byte, v any) {
@@ -674,6 +677,7 @@ type output struct {
 }
 
 func (o output) Write(b []byte) (int, error) {
+	<-o.s.started
 	o.s.event("data", map[string][]byte{o.name: b})
 	o.s.mu.Lock()
 	o.s.out++
@@ -695,7 +699,7 @@ func (f *fakeAPI) startProcess(w http.ResponseWriter, r *http.Request, s *fakeSa
 		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	out := &stream{w: w, cut: f.cutAfter}
+	out := &stream{w: w, cut: f.cutAfter, started: make(chan struct{})}
 	w.Header().Set("Content-Type", "application/connect+json")
 	auth, _ := base64.StdEncoding.DecodeString(strings.TrimPrefix(r.Header.Get("Authorization"), "Basic "))
 	user := strings.TrimSuffix(string(auth), ":")
@@ -745,6 +749,7 @@ func (f *fakeAPI) startProcess(w http.ResponseWriter, r *http.Request, s *fakeSa
 	f.procs[pid] = p
 	f.mu.Unlock()
 	out.event("start", map[string]any{"pid": pid})
+	close(out.started)
 	go func() {
 		defer func() {
 			f.mu.Lock()
