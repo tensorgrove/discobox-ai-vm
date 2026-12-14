@@ -7,8 +7,8 @@
   §1, boxd copying itself;
   [26-11-03-676](26-11-03-676-an-archil-driver-puts-nothing-in-its-guests-and-makes-a-vm-a-sandbox-named-for-it.md),
   archil's copies; and
-  [26-12-03-271](26-12-03-271-a-daytona-vm-is-a-v2-linux-sandbox-running-systemd-as-archil-does.md)
-  §5, daytona's copies; §3's copy in as one process, and §7's guest
+  an earlier ADR
+  §5, another provider's copies; §3's copy in as one process, and §7's guest
   requirements, superseded by [26-12-11-517](26-12-11-517-a-large-copy-in-is-staged-in-parts-each-tried-again-on-errunavailable.md))
 - **Date**: 2026-12-10
 
@@ -20,29 +20,29 @@ Accepted by the owner by merging #317, 2026-12-10.
 of every driver, and `Capabilities` (`pkg/machine/machine.go`) says
 nothing about how a driver copies. vz, hcs, libkrun, docker, and fake copy
 through the disco-vm agent's `/v1/files` (`pkg/guest/client.go`). archil,
-boxd, and daytona have no agent, and each copies over its own exec
+boxd have no agent, and each copies over its own exec
 channel:
 
 - **Copy in** is the same code three times: `copyin.Stream` piped into
   `copyin.Script` by `machine.Run` (`archil/guest.go:170`,
-  `boxd/guest.go:299`, `daytona/guest.go:157`). ADR 26-12-03-849 shared
-  the spool and the script, but left each driver to run them. daytona
+  `boxd/guest.go:299`, (removed)). ADR 26-12-03-849 shared
+  the spool and the script, but left each driver to run them. another provider
   reads the stream in 512 KiB pieces, since each of its stdin writes is a
   toolbox call and 32 KiB writes ran a copy at about 60 KB/s.
-- **Copy out** is done two ways. archil and daytona run the same script
-  (`copyOutScript`, `archil/guest.go:49`, `daytona/guest.go:41`): it tars
+- **Copy out** is done two ways. archil run the same script
+  (`copyOutScript`, `archil/guest.go:49`, (removed)): it tars
   the path to an unlinked file in `/var/tmp`, prints `R`, and then answers
   each count read on its stdin with a chunk of at most that many bytes, each
   after its size on a line. The host asks for 512 KiB at a time
   (`copyChunks`), because Archil drops output a reader didn't ask for and
-  Daytona keeps only 8 MiB of it. boxd's script prints `R` and execs
+  another provider keeps only 8 MiB of it. boxd's script prints `R` and execs
   `tar -c` straight onto stdout (`boxd/guest.go:45`).
 - archil's `CopyFrom` doesn't go through its `Exec`. It starts an *exact*
   process (`archil/process.go:138`), which fails at the first output
   Archil drops. Its `Exec` starts a process that isn't exact: one
   whose output was dropped runs on, and reports the loss only when it
-  exits (`process.go:455`). daytona's `Exec` already fails and kills a
-  process at the loss (`daytona/toolbox.go:311`, the "warning" event).
+  exits (`process.go:455`). another provider's `Exec` already fails and kills a
+  process at the loss ((removed), the "warning" event).
 - A fourth driver (boat, #303) would add a fourth copy. Boat's file API
   (`/sandboxes/{id}/files`) takes one file per call, only under
   `/home/user` or `/tmp`, and no tar. It can't meet `Guest`'s contract,
@@ -76,7 +76,7 @@ with no change made, and this ADR goes the other way.
    methods and does nothing else. No driver here copies in one direction
    only, so there are not two flags. Every driver that reports `Agent`
    reports `Copy`: hcs, vz, libkrun, docker, and fake. archil, boxd,
-   daytona, and boat report neither.
+   another provider, and boat report neither.
 2. **The contract is stated in `Guest`'s doc.** A copy in extracts a tar
    stream into any directory, creating it, keeping the stream's modes and
    links. The results are owned by the guest's administrator. A directory
@@ -94,8 +94,8 @@ with no change made, and this ADR goes the other way.
      host to its end, directory entries become a `MODE PATH` list, and
      the script makes the missing directories and then execs `tar -x -o`.
      The spool is written to the process in 512 KiB pieces for every
-     driver (daytona's `stdinChunk`, now the core's).
-   - **out**: the chunked script archil and daytona run today. The tar
+     driver (another provider's `stdinChunk`, now the core's).
+   - **out**: the chunked script archil run today. The tar
      goes to an unlinked file in `/var/tmp`, then `R`, then one chunk of
      at most the count asked for, after its size, for each count the host
      writes. The host asks for 512 KiB at a time and stops at a short
@@ -114,7 +114,7 @@ with no change made, and this ADR goes the other way.
    parameter, and the engine and the served server pass their driver's.
    An exec that fails with `ErrUnreachable` fails the fallback with it
    too, so `SetService` is still retried at start. Writing one file again
-   is safe to repeat. archil, boxd, and daytona delete their `CopyTo`,
+   is safe to repeat. archil, boxd delete their `CopyTo`,
    `CopyFrom`, copy-out scripts, `copyChunks`, and `copyStream`, and keep
    only an `ErrUnsupported` pair. discobox's own calls to `Guest.CopyTo`
    and `CopyFrom` move to the `machine` functions in the change that takes
@@ -128,9 +128,9 @@ with no change made, and this ADR goes the other way.
    killed. Both of the fallback's scripts run with it. Without it, a
    driver keeps what it does today: archil lets the process run to its
    end and reports the loss at exit (`process.go:455`), so its side
-   effects complete. Daytona fails and kills at the loss either way,
+   effects complete. another provider fails and kills at the loss either way,
    because a process that never ends would otherwise never report it
-   (`daytona/toolbox.go:311`). archil's `Exec` passes the field as its
+   ((removed)). archil's `Exec` passes the field as its
    `exact` parameter, and its private exact start for `CopyFrom` goes. A
    driver whose exec never drops output (boxd's stream, the agent's)
    meets the field by doing nothing. The field crosses `served` and the
@@ -165,7 +165,7 @@ with no change made, and this ADR goes the other way.
    whose running guest is Linux and not the fake's (`GuestInfo.Fake`),
    agent drivers included. The fallback is then proven on libkrun, docker,
    and vz's Linux guests as well as on the remote drivers. The offline
-   fake APIs of archil, boxd, and daytona play both of the core's scripts
+   fake APIs of archil, boxd play both of the core's scripts
    in Go.
 
 ## Alternatives rejected
@@ -220,14 +220,14 @@ with no change made, and this ADR goes the other way.
 
 ## Consequences
 
-- archil, boxd, and daytona carry no copy code. A new driver with exec
+- archil, boxd carry no copy code. A new driver with exec
   gets copies by reporting no `Copy`. boat (#303) needs no copy code
   either. Delivering this after #303 lands removes all four copies in one
   change, and delivering it before means #303 drops its own.
 - `SetService` and `Relay` take `Capabilities`, and the engine, served's
   server, and the CLI pass their driver's. discobox's direct calls to
   `Guest.CopyTo` and `CopyFrom` fail with `ErrUnsupported` on archil,
-  boxd, and daytona until discobox calls the `machine` functions. So the
+  boxd until discobox calls the `machine` functions. So the
   discobox change has to land with the disco-vm version it takes.
 - boxd's copy out stops streaming. It now spools in `/var/tmp`, and costs a
   round trip per 512 KiB. A guest with no room in `/var/tmp` for the tar
@@ -249,4 +249,4 @@ with no change made, and this ADR goes the other way.
   (a workspace, a pool bundle) turns out too slow over the chunked
   protocol, measured against today's stream, raise the chunk size for
   every driver first. Revisit a second, streamed fallback only if no
-  chunk size under Daytona's 8 MiB output cap is fast enough.
+  chunk size under another provider's 8 MiB output cap is fast enough.

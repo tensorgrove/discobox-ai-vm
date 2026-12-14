@@ -106,13 +106,13 @@ type Config struct {
 	Credentials func(ctx context.Context, inst machine.Instance) ([]string, error)
 	// URLRefusalStatus is what the provider's edge answers, besides 401 and
 	// 403, to a URL that holds a token it does not honor: a wrong one, or
-	// one of a machine gone (Daytona's 404). A URL as given must not answer
+	// one of a machine gone (another provider's 404). A URL as given must not answer
 	// it, so a guest's own answer of that status never passes for the
 	// edge's. Zero takes none. It says nothing of a credential in a header.
 	URLRefusalStatus int
 	// URLRemovedStatus is what the edge answers, in place of
 	// URLRefusalStatus, to a URL whose token is removed rather than wrong,
-	// where that leaves a hostname the edge fails on instead (Daytona's
+	// where that leaves a hostname the edge fails on instead (another provider's
 	// 502). A guest with nothing listening may answer a URL as given the
 	// same, so the driver's own tests show the guest never sees it. Zero
 	// is as for a wrong token.
@@ -303,7 +303,7 @@ func Run(t *testing.T, driver machine.Driver, cfg Config) {
 	// staysRunning reads an instance a create or a start has just returned
 	// running, a few times over a second: each read is running and
 	// attaches. A provider still settling may answer a start running and
-	// then starting again (Daytona, Dec 8, 2026), and the driver waits
+	// then starting again (another provider, Dec 8, 2026), and the driver waits
 	// that out, so a caller acting on the return is never refused.
 	staysRunning := func(t *testing.T, inst machine.Instance, when string) {
 		t.Helper()
@@ -802,7 +802,7 @@ func Run(t *testing.T, driver machine.Driver, cfg Config) {
 		}
 		// The credential carries a handle that revokes it alone, and
 		// revoking it twice is not an error (ADR 26-12-08-286). A provider
-		// that revokes no single credential (Daytona) gives none an ID, and
+		// that revokes no single credential (another provider) gives none an ID, and
 		// its RevokeCredential is ErrUnsupported: the credential only
 		// expires. Credentials either all carry an ID or none do.
 		reach := !cfg.UnreachedIngress

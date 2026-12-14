@@ -523,7 +523,7 @@ func TestCopyOutScriptFailsOnARead(t *testing.T) {
 }
 
 // flakyGuest is a shGuest that records the processes the fallback starts
-// and can fail a staged copy's part writes as Daytona's toolbox does on a
+// and can fail a staged copy's part writes as another provider's toolbox does on a
 // 502: the write takes some of the part, then fails with ErrUnavailable and
 // the process fails with it.
 type flakyGuest struct {
@@ -538,7 +538,7 @@ type flakyGuest struct {
 	stages map[string]bool
 	execs  int
 	// failStart says whether the try'th start (from 0) of the unpack, or of
-	// the clean, fails before it runs, as a start Daytona's gateway
+	// the clean, fails before it runs, as a start another provider's gateway
 	// answered 502 does; unpacks and cleans count them.
 	failStart       func(script string, try int) error
 	unpacks, cleans int
@@ -631,7 +631,7 @@ func (f *failingWrite) Wait(stdout, stderr io.Writer) (int, error) {
 	return -1, f.err
 }
 
-// errUnavailable is a write Daytona's gateway answered 502.
+// errUnavailable is a write another provider's gateway answered 502.
 var errUnavailable = fmt.Errorf("toolbox: 502 Bad Gateway: %w", machine.ErrUnavailable)
 
 // leftStages fails t for any stage g saw that is still in /var/tmp.
@@ -697,7 +697,7 @@ func TestTheFallbackStagesALargeCopy(t *testing.T) {
 }
 
 // TestTheFallbackWritesAPartAgainAfterAnUnavailableWrite fails part 1's
-// first write with ErrUnavailable, as one 502 in a Daytona copy once failed
+// first write with ErrUnavailable, as one 502 in a another provider copy once failed
 // it whole: the part is written again to a new file, the half the failed try
 // left in the stage is never unpacked, and the copy comes in whole.
 func TestTheFallbackWritesAPartAgainAfterAnUnavailableWrite(t *testing.T) {
@@ -759,7 +759,7 @@ func TestTheFallbackStopsTryingAPart(t *testing.T) {
 }
 
 // TestTheFallbackTriesTheUnpackAgain fails the unpack's first start with
-// ErrUnavailable, as a 502 from Daytona's gateway on the last call of a
+// ErrUnavailable, as a 502 from another provider's gateway on the last call of a
 // copy: the unpack is started again and the copy comes in whole, where
 // one 502 there used to throw away a copy already uploaded.
 func TestTheFallbackTriesTheUnpackAgain(t *testing.T) {

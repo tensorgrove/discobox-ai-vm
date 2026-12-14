@@ -184,7 +184,7 @@ type process struct {
 }
 
 // killWait bounds how long Close waits for the guest to answer its kill. It
-// is longer than a driver's own kill call (archil's and daytona's are 30
+// is longer than a driver's own kill call (archil's and another provider's are 30
 // seconds), so a shim's relayed answer comes inside it.
 var killWait = 45 * time.Second
 

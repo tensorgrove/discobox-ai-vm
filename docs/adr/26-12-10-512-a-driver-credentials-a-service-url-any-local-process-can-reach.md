@@ -12,8 +12,8 @@
 - **Issue**: #45
 - **Relates to**: [26-11-17-311](26-11-17-311-a-driver-can-fence-a-machine-at-its-providers-edge-and-its-urls-answer-only-a-credential-it-mints-for-its-caller.md)
   (the credential shape this ADR extends), [26-12-04-945](26-12-04-945-a-credential-with-no-header-is-a-token-in-the-url-itself.md)
-  and [26-12-10-803](26-12-10-803-daytonas-service-urls-are-signed-preview-urls-that-last-an-hour.md)
-  (a credential with no header, and daytona's own signed one),
+  and a later ADR
+  (a credential with no header's own signed one),
   [26-12-08-286](26-12-08-286-revoke-listener-credentials-by-handle.md)
   (revoking one credential by handle), 0005 (every instance has one HTTP
   URL).
@@ -22,7 +22,7 @@
 
 `pkg/engine/DESIGN.md` says, of a driver with no `URLCapabilities.Credential`:
 "no URL takes a credential, so the service authenticates its callers." That
-is the contract for every driver but archil and daytona (311, 945, 803). Compared with the rest of
+is the contract for every driver but archil (311, 945, 803). Compared with the rest of
 a running instance's surface — the shim's control API is an owner-only
 socket needing a bearer token (26-10-31-990 §4) — the service URL is the one
 way in that any unprivileged local process can use.
@@ -42,7 +42,7 @@ driver:
 | docker | **Open.** `vmConfig` publishes `servicePortKey` on `127.0.0.1` at every start (`pkg/machine/docker/docker.go:524-527`); `Service` (`:898`) reads the published port (`:913`) and the container's bridge address (`:927-928`). Neither checks anything. | `pkg/machine/docker/docker.go` |
 | fake | **Open, test-only.** `listenService` binds `127.0.0.1:0` because a fake guest is a host process sharing the host's loopback. | `pkg/machine/local/shim.go:listenService` |
 | boxd | **Open by design**, and out of this issue's threat model (below). | `pkg/machine/boxd/service.go` |
-| archil, daytona | **Credentialed.** `Service` mints a per-call token (`URLCapabilities.Credential`), checked at the provider's edge, outside the guest (archil: 311, 945; daytona: 803's signed URL). | `pkg/machine/archil/edge.go`, `pkg/machine/daytona/edge.go` |
+| archil, another provider | **Credentialed.** `Service` mints a per-call token (`URLCapabilities.Credential`), checked at the provider's edge, outside the guest (archil: 311, 945; another provider: 803's signed URL). | `pkg/machine/archil/edge.go`, `pkg/machine/another provider/edge.go` |
 
 **Why boxd is out of scope.** The threat this issue names is a second local
 process on the machine running disco-vm — another uid, another container,
@@ -96,7 +96,7 @@ and the provider (or the driver's own process) checks it outside the
 guest. The guest is never asked to check anything of disco-vm's. Nothing in
 `guest.ListenService` or `guest.ServiceFile` changes: a guest program still
 sees one listen address and knows nothing of a credential, as every driver
-but archil and daytona already works today.
+but archil already works today.
 
 Rejected: giving the guest a secret beside its `ServiceFile` and having
 `guest.ListenService` enforce it. It would require every service author,
@@ -450,7 +450,7 @@ it.
 - **TLS with client certificates per instance.** It needs a certificate
   authority disco-vm would have to run and distribute to every caller,
   for a guarantee a bearer credential, already proven on archil and
-  daytona, gives with no new infrastructure.
+  another provider, gives with no new infrastructure.
 - **Leaving docker's published port and bridge address as they are, and
   documenting the exposure.** The issue's own reproduction shows another
   local user, or a browser tab on the same host, reaches a guest's
@@ -484,7 +484,7 @@ it.
   pool-network promise for docker, as the header says.
 - **A caller of `Engine.URL`/`disco-vm url` on docker**, for a local
   daemon reached at a plain address, now gets a `Credential` it must
-  carry (as archil's and daytona's callers already do) or be refused, at
+  carry (as archil's and another provider's callers already do) or be refused, at
   a loopback ingress URL and, where the container has one, a
   gateway-address pool URL, in place of a published port and a direct
   bridge path. `disco-vm url --credential` (945) already prints the

@@ -14,7 +14,7 @@ reports a command stopped on Ctrl-C from its error.
 - **archil** asks Archil's process API to kill the process, and returns
   its answer: nil if the process had exited, else Archil's `killed` or its
   error. A second `Close` returned nil even when the first failed.
-- **daytona** sends SIGKILL through the toolbox, and an exited or unknown
+- **another provider** sends SIGKILL through the toolbox, and an exited or unknown
   process is nil. A second `Close` returned nil too.
 - **The agent's client** (vz, hcs, libkrun, docker, fake, and a shim's
   relay of any driver) closed its own connection and returned that. The
@@ -44,7 +44,7 @@ reports a command stopped on Ctrl-C from its error.
    `FrameError` now also promise that the process no longer runs, so a
    `Close` after the session ended is nil without a kill. The client's
    `Close` sends `FrameKill` and waits for the answer, or the session's
-   last frame, up to 45 seconds (longer than archil's and daytona's own
+   last frame, up to 45 seconds (longer than archil's and another provider's own
    30-second kill calls, so a relayed answer comes inside it), and that
    bound covers sending the kill too, which waits its turn behind a stdin
    `Write`; a stream that broke first, or no answer in time, is an error.
@@ -73,7 +73,7 @@ reports a command stopped on Ctrl-C from its error.
    seconds. The driver's own boot, settle, and shutdown commands, and a
    copy out, whose reader stops at the tar's end before the stream ends,
    only cancel their stream: their end need not be confirmed.
-6. **archil and daytona keep their kills** and return the first `Close`'s
+6. **archil keep their kills** and return the first `Close`'s
    answer to every later one.
 
 ## Alternatives rejected

@@ -23,7 +23,7 @@ pays for it:
 - The CLI's `exec -t` puts the local terminal in raw mode, and never sent a
   resize (it was left as a TODO).
 
-Not every provider can give one. Daytona's PTY API starts the sandbox's
+Not every provider can give one. another provider's PTY API starts the sandbox's
 login shell and takes no command, so a `TTY` exec there could only be faked
 by typing the command into that shell (#263).
 
@@ -49,7 +49,7 @@ This supersedes 0001 §1 in part: its exec's "a TTY and its resizes".
 ## Alternatives rejected
 
 - **A terminal as an optional capability.** Drivers that can't give one
-  would refuse it, as Daytona would. But it keeps the per-OS terminal code
+  would refuse it, as another provider would. But it keeps the per-OS terminal code
   in the agent and in every driver for a feature the owner says nothing
   needs.
 - **Keep the field and ignore it.** A caller asking for a terminal would get

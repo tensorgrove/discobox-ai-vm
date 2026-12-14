@@ -84,7 +84,7 @@ that needs open connections gone stops the guest's listener as well.
 
 ## Deferred
 
-Daytona revokes no single header token (ADR 26-12-04-945). A driver for it
+another provider revokes no single header token (ADR 26-12-04-945). A driver for it
 returns an ID only where it can revoke that credential alone, and
 `ErrUnsupported` from `RevokeCredential` where it cannot, which a caller
-reads as "this credential only expires". Revisit when Daytona lands.
+reads as "this credential only expires". Revisit when another provider lands.

@@ -36,7 +36,7 @@ import (
 // it commits. A window is asked of Create and Start, and of Boot where the
 // driver refuses it before any lookup (not bootsLookUpFirst). Pause and
 // Machine.Dial need a running machine and are left to machinetest. Boot
-// with a window on boxd, archil and daytona isn't checked: they read the
+// with a window on boxd, archil isn't checked: they read the
 // VM before they refuse it.
 func TestEveryDriverRefusesWhatItDoesNotDeclare(t *testing.T) {
 	for _, name := range machine.Names() {
@@ -184,7 +184,7 @@ func refusals(t *testing.T, name string, values map[string]string) {
 
 // bootsLookUpFirst are the drivers whose Boot reads the VM before it
 // refuses a window, so offline it fails on the read, not the refusal.
-var bootsLookUpFirst = []string{"boxd", "archil", "daytona"}
+var bootsLookUpFirst = []string{"boxd", "archil"}
 
 // listsOffline are the drivers whose VMs are only in their directory
 // (Config.Dir), so a listing reaches nothing. Every other driver must dial

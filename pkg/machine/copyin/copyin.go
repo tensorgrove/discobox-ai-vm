@@ -3,7 +3,7 @@
 // machine.CopyInScript does with what machine.CopyInStream made, Out what
 // machine.CopyOutScript does, and Play answers any of the fallback's
 // scripts, a staged copy's included, under the guest's root. The fakes of
-// the drivers with no agent (archil, boxd, daytona) answer the scripts with
+// the drivers with no agent (archil, boxd) answer the scripts with
 // Play.
 package copyin
 

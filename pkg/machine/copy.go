@@ -26,9 +26,9 @@ import (
 
 // CopyChunk is how much the fallback writes to a copy in's stdin at once,
 // and asks of a copy out's tar at once: each write may be a call to the
-// provider (Daytona's toolbox, where 32 KiB writes ran a copy at about
+// provider (another provider's toolbox, where 32 KiB writes ran a copy at about
 // 60 KB/s), and a provider may keep or pass little more output than a
-// reader asked for (Archil drops what outruns it; Daytona keeps 8 MiB).
+// reader asked for (Archil drops what outruns it; another provider keeps 8 MiB).
 const CopyChunk = 512 << 10
 
 // CopyMissingTools is the exit status of a fallback script that found a
@@ -172,8 +172,8 @@ func CopyTo(ctx context.Context, caps Capabilities, g Guest, dir string, tarStre
 // CopyPart is the most of a copy in that one process of the fallback takes.
 // A stdin write that fails can't be sent again, since nothing says whether
 // the guest got it, and it fails the process: a discobox pool bundle's copy
-// into Daytona, 170 MB in about 450 calls, failed whole on one 502 from
-// Daytona's gateway (Dec 10, 2026). So a larger copy is staged in /var/tmp a
+// into another provider, 170 MB in about 450 calls, failed whole on one 502 from
+// another provider's gateway (Dec 10, 2026). So a larger copy is staged in /var/tmp a
 // part at a time, each part written by a process of its own, and a part
 // whose process fails with ErrUnavailable is written again by a new process
 // to a new file, up to copyTries tries in all, waiting copyBackoff longer

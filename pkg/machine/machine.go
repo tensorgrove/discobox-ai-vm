@@ -1140,7 +1140,7 @@ type Driver interface {
 	// boots it, or whose reads lag its own start, is waited out by the
 	// driver, on the provider's state and never a fixed sleep: a read that
 	// answers a machine just started as still starting is running, not
-	// stopped (Daytona, Dec 8, 2026). machinetest reads each instance a few
+	// stopped (another provider, Dec 8, 2026). machinetest reads each instance a few
 	// times after its start to check it.
 	Start(ctx context.Context, inst Instance, opts BootOptions) (Machine, error)
 	// State is the instance's power state, as its provider has it now:
@@ -1238,7 +1238,7 @@ type Driver interface {
 	// allow-list's.
 	// A driver that mints no credential (Capabilities.URLs.Credential unset),
 	// or whose provider revokes none alone, so that its credentials carry no
-	// ID and only expire (daytona), returns ErrUnsupported.
+	// ID and only expire (another provider), returns ErrUnsupported.
 	RevokeCredential(ctx context.Context, id string) error
 
 	// Report is what the driver can find out about inst beyond its State,
@@ -1277,7 +1277,7 @@ type Component struct {
 }
 
 // ComponentGuestInit is the service that runs the guest's init (archil's
-// disco-vm-systemd, which Archil's supervisor runs; daytona's, which its
+// disco-vm-systemd, which Archil's supervisor runs; another provider's, which its
 // toolbox runs as a process): down when every guest operation is
 // ErrGuestNotRunning.
 const ComponentGuestInit = "guest-init"

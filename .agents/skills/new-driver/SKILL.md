@@ -21,7 +21,7 @@ Work in this order. Each step ends with something you can check.
   the env file also holds every other variable a live run needs: its
   required configuration (a region, say; `disco-vm drivers --help=<name>`
   lists the fields and their variables) and `DISCO_VM_BASE` if its
-  conformance needs a base with systemd, as daytona's does.
+  conformance needs a base with systemd.
 - The key is for an account or project that holds nothing else. A new
   driver's pool filter is untested until it runs live, and `internal/e2e`
   (without `DISCO_VM_E2E_ROOT`, as the harness runs it) removes every VM
@@ -29,8 +29,8 @@ Work in this order. Each step ends with something you can check.
   removes other people's sandboxes.
 - Read `pkg/machine/machine.go` (`Driver`, `Capabilities`, the sentinel
   errors), `docs/drivers/remote.md`, and one reference driver end to end:
-  `pkg/machine/daytona`, a REST provider whose guest is reached through the
-  provider's process API (`pkg/machine/archil` is another).
+  `pkg/machine/archil`, a REST provider whose guest is reached through the
+  provider's process API.
 - Read [pitfalls.md](pitfalls.md) before writing any code.
 
 ## 1. Map the API
@@ -54,8 +54,8 @@ step 2's probes decide what stays in it.
   sentence in `remote.md`.
 - Every Linux guest runs systemd, and every guest operation enters its
   namespaces (ADR 26-11-20-447). Where the provider's own init is PID 1,
-  the driver starts systemd in namespaces of its own, as `daytona` and
-  `archil` do. Say what happens on a base without it.
+  the driver starts systemd in namespaces of its own, as
+  `archil` does. Say what happens on a base without it.
 - Declare `Definition.Base` wherever `Create` makes a VM with no `From`,
   even if the provider has one image: a driver that declares none refuses a
   fresh VM, and its help says so. Give the base `Format: OCIImage` only if
@@ -131,7 +131,7 @@ root:
   `CopyOutScript`, and the staged ones a copy over `machine.CopyPart`
   uses), and the suite checks the files are root's. Answer every one with
   `copyin.Play(root, argv, stdin, stdout, stderr)` under the guest's root,
-  before running anything else, as daytona's fake does.
+  before running anything else, as archil's fake does.
 - A copy over exec needs its tools in the guest, so the driver's base must
   have them: `tar`, `mkdir`, `chmod`, `mktemp`, `dd`, `wc`, `cat`,
   `dirname`, `basename` and `rm`, and room in `/var/tmp`. One over
@@ -314,7 +314,7 @@ A failure is one of three things:
 
 Fill in what step 4 made. Three documents, in detail: facts someone needs,
 not length. `docs/drivers/boxd.md`, `docs/drivers/archil.md` and
-`pkg/machine/daytona` show the depth.
+`pkg/machine/archil` show the depth.
 
 - `docs/drivers/<name>.md`, for someone using the driver:
   - what the provider is, and what isolates one VM from another;

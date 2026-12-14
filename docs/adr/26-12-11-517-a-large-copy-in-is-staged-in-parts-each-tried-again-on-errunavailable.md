@@ -11,9 +11,9 @@ ADR 26-12-10-283 §3 has the core's fallback copy in over `Exec` as one
 process, its stdin written 512 KiB at a time (`CopyChunk`). A stdin write
 that fails can't be sent again: nothing says whether the guest got it, so
 the driver fails the process. On Dec 10, 2026, a discobox pool bundle's copy
-into Daytona (about 170 MB, some 450 writes) failed whole after 13 minutes on
-one 502 from Daytona's gateway (discobox-ai/discobox#2353). Every driver
-without `Copy` (archil, boxd, daytona) runs this fallback, so all of them
+into another provider (about 170 MB, some 450 writes) failed whole after 13 minutes on
+one 502 from another provider's gateway (discobox-ai/discobox#2353). Every driver
+without `Copy` (archil, boxd) runs this fallback, so all of them
 carry the risk, on any provider whose API answers a call 502, 503 or 504
 now and then (`ErrUnavailable`).
 
@@ -52,7 +52,7 @@ answered so may still run later, at any point.
    `CopyUnpackScript` check for their tools as §7's scripts do.
 8. **The fakes play the staged scripts.** `copyin.Play` answers every
    fallback script under a fake guest's root, and the archil, boxd and
-   daytona fakes call it.
+   another provider fakes call it.
 
 ## Alternatives rejected
 
@@ -64,7 +64,7 @@ answered so may still run later, at any point.
   the copy that started this.
 - **A smaller `CopyChunk`.** More calls, each as likely to be answered 502,
   so a large copy fails more often, not less.
-- **A copy API of each provider's.** Daytona, archil and boxd offer none
+- **A copy API of each provider's.** another provider, archil and boxd offer none
   that keeps a tar's modes and links (ADR 26-12-10-283), and the fallback
   is the one path all three share.
 

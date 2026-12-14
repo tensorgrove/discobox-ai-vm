@@ -19,7 +19,7 @@ The first design (PR #309 as first proposed) added
 command outputs of the service that runs the guest's init, and
 `ErrUnsupported` from every driver but archil. The owner asked why systemd
 or a supervisor should be special: a driver knows other things about an
-instance worth showing (daytona's toolbox process, a provider's own
+instance worth showing (another provider's toolbox process, a provider's own
 health), and a caller wants to show them, and perhaps act on them, without
 a method per thing.
 
@@ -74,7 +74,7 @@ a method per thing.
 ## Alternatives rejected
 
 - **A method per thing a driver can tell, `Supervisor` first.** Each new
-  thing (daytona's toolbox process, a provider's health) would grow the
+  thing (another provider's toolbox process, a provider's health) would grow the
   seam by a method and every driver by an `ErrUnsupported`, and a caller
   would need to know each one to show it. A report of typed components
   carries each without changing the seam.
@@ -108,6 +108,6 @@ healths, and a running instance's `guest-init`, where one is reported,
   driver-defined action (restart a supervisor's service in place) is added
   when a caller needs one those operations cannot do, as a list of named
   actions on the component and a method to run one.
-- **daytona's toolbox process** as a `guest-init` component (#297).
+- **another provider's toolbox process** as a `guest-init` component (#297).
 - **A served operation for the report**, when a served driver reports a
   component.

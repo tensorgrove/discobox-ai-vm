@@ -18,11 +18,11 @@
 // is a fresh VM of debian:sid, or the image $DISCO_VM_E2E_IMAGE names, which
 // has systemd installed at its Create, committed as its stopped sandbox, so
 // every VM made from it, fenced or not, runs systemd with nothing to
-// install. It needs $ARCHIL_API_KEY and $ARCHIL_REGION. Nor does daytona:
+// install. It needs $ARCHIL_API_KEY and $ARCHIL_REGION. Nor does another provider:
 // e2e-base is a fresh VM of debian:sid, or the image $DISCO_VM_E2E_IMAGE
-// names, pulled into the Daytona project, which has systemd installed at its
+// names, pulled into the another provider project, which has systemd installed at its
 // Create, committed as a fork of its stopped sandbox. It needs
-// $DAYTONA_API_KEY and $DAYTONA_REGION.
+// $(its key) and $(its key).
 //
 // A driver that does not report Capabilities.Commit (ADR 26-11-03-868) has
 // no e2e-base: every VM is fresh, the cases that commit are skipped, and
@@ -79,7 +79,7 @@ type target struct {
 	slow bool
 	// lastingURL says url answers while a VM is stopped: boxd's proxy and
 	// archil's exposed port give the same URL as while it runs, and
-	// daytona signs a new one.
+	// another provider signs a new one.
 	lastingURL bool
 	// noFrom says a VM made from a committed one does not say which (boxd
 	// does not say which snapshot a machine was restored from), so ls and
@@ -174,22 +174,6 @@ func targetFromEnv() target {
 			root:       os.Getenv("DISCO_VM_E2E_ROOT"),
 			lastingURL: true,
 		}
-	case "daytona":
-		if os.Getenv("DAYTONA_API_KEY") == "" || os.Getenv("DAYTONA_REGION") == "" {
-			fmt.Fprintln(os.Stderr, "e2e: driver daytona needs $DAYTONA_API_KEY, a key of the Daytona project to run VMs in, and $DAYTONA_REGION, such as us-east")
-			os.Exit(2)
-		}
-		image := os.Getenv("DISCO_VM_E2E_IMAGE")
-		if image == "" {
-			image = "debian:sid"
-		}
-		return target{
-			driver:     "daytona",
-			base:       image,
-			dir:        "/srv",
-			root:       os.Getenv("DISCO_VM_E2E_ROOT"),
-			lastingURL: true,
-		}
 	case "hcs":
 		iso := os.Getenv("DISCO_VM_E2E_ISO")
 		if iso == "" {
@@ -221,7 +205,7 @@ func targetFromEnv() target {
 // checks: the service file's tcp:0.0.0.0:7302, an https ingress URL, a pool
 // URL that is the ingress URL (unless the token is in the URL), and, with a
 // lasting URL, the same ingress and pool URL running and stopped.
-// What it does not check is a driver's own (daytona's signed URLs, boxd's
+// What it does not check is a driver's own (another provider's signed URLs, boxd's
 // networks): give the driver a case of its own once it needs one. The
 // driver's key is the command line's to find, as for any run.
 func genericTarget(driver string) target {
@@ -999,7 +983,7 @@ func TestURL(t *testing.T) {
 	} else if code != 0 || !strings.Contains(answer, " 200 ") {
 		t.Fatalf("dial svc %d: exit %d\n%s", guest.AgentPort, code, answer)
 	}
-	// The ingress URL: boxd's or archil's lasting HTTPS URL, or daytona's
+	// The ingress URL: boxd's or archil's lasting HTTPS URL, or another provider's
 	// signed one, new at each call; a loopback port fake's
 	// shim serves, or the Docker daemon publishes; or, on vz, libkrun, and
 	// hcs, an owner-only socket the shim serves.
@@ -1018,7 +1002,6 @@ func TestURL(t *testing.T) {
 		t.Fatalf("url --scope ingress svc = %q, and url svc %q", scoped, url)
 	}
 	switch tg.driver {
-	case "daytona":
 	case "boxd", "archil":
 		if url != stopped[machine.URLIngress] {
 			t.Fatalf("url svc = %q running, and %q stopped", url, stopped[machine.URLIngress])
@@ -1082,10 +1065,10 @@ func TestURL(t *testing.T) {
 		t.Fatal(err)
 	}
 	address := strings.TrimSpace(string(data))
-	want := map[string]string{"vz": "vsock:7302", "hcs": "vsock:7302", "docker": "tcp:0.0.0.0:7302", "boxd": "tcp:0.0.0.0:7302", "archil": "tcp:0.0.0.0:7302", "daytona": "tcp:0.0.0.0:7302"}[tg.driver]
+	want := map[string]string{"vz": "vsock:7302", "hcs": "vsock:7302", "docker": "tcp:0.0.0.0:7302", "boxd": "tcp:0.0.0.0:7302", "archil": "tcp:0.0.0.0:7302"}[tg.driver]
 	if want == "" && tg.remote {
 		// A remote driver with no case of its own is held to all of its
-		// guest's addresses, as boxd, archil and daytona listen; one whose
+		// guest's addresses, as boxd, archil listen; one whose
 		// provider relays its URL to the guest's loopback says
 		// tcp:127.0.0.1:7302, and needs a case of its own.
 		want = "tcp:0.0.0.0:7302"
@@ -1112,7 +1095,7 @@ func TestURL(t *testing.T) {
 		// A server in the guest, listening where the service file says,
 		// answers at the ingress URL, with the credential the driver
 		// mints where its URLs answer only one, and refuses a request
-		// without it (archil). A URL that holds its token (daytona) is
+		// without it (archil). A URL that holds its token (another provider) is
 		// asked for as it is: the conformance suite checks what it refuses.
 		credential := ""
 		if e.caps.URLs.Credential && !inURL {
