@@ -451,6 +451,27 @@ tasks:
       - go test -count=1 -timeout 60m -v -run '^TestConformance$' ./pkg/machine/archil
       - DISCO_VM_DRIVER=archil go test -count=1 -timeout 90m -v ./internal/e2e
 
+  # Daytona itself, from any host: machinetest (TestConformance, in pool
+  # conformance) and internal/e2e (in pool e2e, or DISCO_VM_E2E_POOL's), each
+  # from a fresh VM of DISCO_VM_BASE (or DISCO_VM_E2E_IMAGE's), or of Daytona's
+  # default image. The driver installs systemd before it fences a VM, so any
+  # base with apt will do. Both make billable sandboxes, and images where a
+  # base is named, and remove them.
+  test:daytona:
+    desc: Run the daytona conformance suite, the driver's own live test, and internal/e2e against Daytona itself (needs DAYTONA_API_KEY and DAYTONA_REGION)
+    deps:
+      - build
+    preconditions:
+      - sh: '[ -n "${DAYTONA_API_KEY}" ]'
+        msg: set DAYTONA_API_KEY to a key of the Daytona project to run VMs in
+      - sh: '[ -n "${DAYTONA_REGION}" ]'
+        msg: set DAYTONA_REGION to the Daytona region to run VMs in, such as us
+    env:
+      DISCO_VM_TEST_BINARY: '{{.ROOT_DIR}}/{{.BINARY}}'
+    cmds:
+      - go test -count=1 -timeout 60m -v -run '^(TestConformance|TestLive)$' ./pkg/machine/daytona
+      - DISCO_VM_DRIVER=daytona DISCO_VM_E2E_REMOTE=1 go test -count=1 -timeout 90m -v ./internal/e2e
+
   # The shared harness for one driver, which with `ci` is the bar a new one
   # is held to (.agents/skills/new-driver): its registration, its refusals, its
   # definition and machinetest against its fake API, offline; with LIVE=1

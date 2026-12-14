@@ -62,7 +62,7 @@ The driver, not the caller or a committed VM, picks where an instance's one
 service listens in the guest (`Driver.Service`, `machine.Service`;
 [ADR 0005](../../docs/adr/0005-every-instance-has-one-http-url-and-the-driver-picks-its-port.md)):
 `vsock:7302` on vz, libkrun, and hcs (`guest.ServicePort`, listed in every
-hcs VM's ServiceTable), `tcp:0.0.0.0:7302` on boxd, docker, and archil, and
+hcs VM's ServiceTable), `tcp:0.0.0.0:7302` on boxd, docker, archil, and daytona, and
 a loopback port picked at Create on fake, whose guests share the host's. A
 committed VM declares no service.
 
@@ -88,7 +88,8 @@ INSTANCE` give the one asked, never the other's in its place:
   controller managing the pool, reaches it. boxd's
   `https://<machine>.<zone>` (the zone is the region's, `boxd.sh` in fra), its default proxy pinned to 7302 at
   Create unless ingress is asked off, and archil's port hostname, reached
-  with a port token, both the same across stop and start; Docker's `http://127.0.0.1:N`, a port the
+  with a port token, both the same across stop and start; daytona's signed URL,
+  its token in its hostname, a new one at each call; Docker's `http://127.0.0.1:N`, a port the
   daemon publishes at each start; fake's `http://127.0.0.1:N`, a loopback
   port its shim binds at each start; and on vz, libkrun, and hcs the
   owner-only socket the shim serves, `unix:///…/service.sock` in the
@@ -102,7 +103,7 @@ INSTANCE` give the one asked, never the other's in its place:
   where every port the guest listens on is reachable too (boxd's
   `http://<machine>.boxd:7302` on networks, docker's container address on
   its network), the ingress URL where that is how peers reach it (boxd on
-  no networks, archil, fake), or on vz, libkrun, and hcs the shim's socket,
+  no networks, archil, daytona, fake), or on vz, libkrun, and hcs the shim's socket,
   where a guest has no network path to a peer and reaches one only through
   a `Forward` its shim relays over the peer shim's `/dial`, never at a URL.
   Only an `http://` pool URL that is not the ingress URL is a direct path.
@@ -111,7 +112,7 @@ INSTANCE` give the one asked, never the other's in its place:
 
 `Engine.URL` returns a `machine.Reach` (ADR 26-12-01-532 §3): the URL, the
 credential it answers where the driver's URLs answer only one
-(`URLs.Credential`, archil; ADR 26-11-17-311 §3), which `Service` mints at
+(`URLs.Credential`, archil and daytona; ADR 26-11-17-311 §3), which `Service` mints at
 each call, and `TLSTerminated` for an `https` URL, which is always a
 provider's front, since a guest's service speaks HTTP. A holder keeps it
 until it expires rather than asking per request; `disco-vm url --credential`
@@ -225,14 +226,16 @@ containers are `dvm-<pool>--...`, docker's committed images
 a local driver records it in each `instance.json`. `--` cannot occur
 in a pool, so a name belongs to exactly one pool.
 
-A driver whose configuration names a region (boxd's, archil's's
-`region`)
+A driver whose configuration names a region (boxd's, archil's,
+daytona's `region`)
 is also made for one region, and lists and makes only that region's VMs:
 the same pool in two regions is two sets of VMs that share a name, and
 neither lists the other's. The region a driver lists is the one its
 configuration names, never one the provider picks: both are required, since
 boxd's default (the org's, in its console) can move, and a default of the
-driver's own would move a pool's VMs out of sight the day it changed.
+driver's own would move a pool's VMs out of sight the day it changed. A
+daytona region may be a group of places (`us`): its driver lists the pool's
+VMs in all of them, so two drivers whose regions overlap share a set.
 
 There are no orphans in disco-vm (ADR 26-10-23-417): everything under a
 pool's names in a region is that pool's, and is listed by a driver made for

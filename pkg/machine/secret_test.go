@@ -30,6 +30,7 @@ func TestSecrets(t *testing.T) {
 	}{
 		"archil":  {"apiKey", []string{"ARCHIL_API_KEY"}, true, true},
 		"boxd":    {"apiKey", []string{"BOXD_API_KEY", "BOXD_TOKEN"}, true, true},
+		"daytona": {"apiKey", []string{"DAYTONA_API_KEY"}, true, true},
 		"docker":  {base: true},
 		"fake":    {"key", []string{"DISCO_VM_FAKE_KEY"}, false, true},
 		"hcs":     {},
@@ -70,7 +71,7 @@ func TestSecrets(t *testing.T) {
 	}
 }
 
-// TestSecretSends resolves where boxd, archil send their keys under a
+// TestSecretSends resolves where boxd, archil and daytona send their keys under a
 // configuration: its endpoint's value, else its default, else every host
 // the definition lists, each path below the endpoint URL's own.
 func TestSecretSends(t *testing.T) {
@@ -86,6 +87,10 @@ func TestSecretSends(t *testing.T) {
 		return machine.SecretSend{Endpoint: "baseUrl", Hosts: hosts, Protocol: machine.SendHTTPS, Path: path,
 			Header: "Authorization", ValuePrefix: "Bearer key-", TrimPrefix: "key-"}
 	}
+	daytona := func(path string, hosts ...string) machine.SecretSend {
+		return machine.SecretSend{Endpoint: "baseUrl", Hosts: hosts, Protocol: machine.SendHTTPS, Path: path,
+			Header: "Authorization", ValuePrefix: "Bearer "}
+	}
 	for _, c := range []struct {
 		driver, config string
 		want           map[string][]machine.SecretSend
@@ -99,6 +104,9 @@ func TestSecretSends(t *testing.T) {
 			"control.green.us-west-2.aws.prod.archil.com:443")}}},
 		{"archil", `{"region":"aws-us-east-1","baseUrl":"https://archil.example:8443/v2/"}`, map[string][]machine.SecretSend{"apiKey": {
 			archil("/v2/api/", "archil.example:8443")}}},
+		{"daytona", `{"region":"us"}`, map[string][]machine.SecretSend{"apiKey": {daytona("/", "api.daytona.com:443")}}},
+		{"daytona", `{"region":"us","baseUrl":"https://daytona.example:8443/v2/"}`, map[string][]machine.SecretSend{"apiKey": {
+			daytona("/v2/", "daytona.example:8443")}}},
 		{"fake", ``, map[string][]machine.SecretSend{"key": {}}},
 		{"docker", ``, map[string][]machine.SecretSend{}},
 	} {
@@ -123,6 +131,7 @@ func TestASecretIsNeverConfiguration(t *testing.T) {
 	for _, c := range []struct{ driver, config, want string }{
 		{"boxd", `{"apiKey":"` + secret + `"}`, "apiKey is a secret"},
 		{"archil", `{"apiKey":"` + secret + `"}`, "apiKey is a secret"},
+		{"daytona", `{"apiKey":"` + secret + `"}`, "apiKey is a secret"},
 		{"fake", `{"key":"` + secret + `"}`, "key is a secret"},
 	} {
 		err := machine.Validate(c.driver, json.RawMessage(c.config))
